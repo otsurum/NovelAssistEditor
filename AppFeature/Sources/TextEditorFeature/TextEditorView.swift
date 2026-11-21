@@ -2,6 +2,8 @@ import AppCore
 import ComposableArchitecture
 import Extension
 import SwiftUI
+import VerticalTextCanvas
+import VerticalTextInput
 
 #if os(macOS)
     import AppKit
@@ -9,7 +11,18 @@ import SwiftUI
 
 public struct TextEditorView: View {
     @Bindable var store: StoreOf<TextEditorFeature>
-    @State private var commitController = TextInputCommitController()
+    @State private var commitController = VerticalTextCommitController()
+
+    private static let grid = VerticalTextGrid(
+        charactersPerLine: ManuscriptLine.maxCharacterCount,
+        linesPerPage: ManuscriptPage.maxLineCount
+    )
+
+    private static let theme = VerticalTextTheme(
+        writingAreaBackground: .manuscriptEditorBackground,
+        rulerBackground: .manuscriptRulerBackground,
+        statusBarBackground: .manuscriptStatusBarBackground
+    )
 
     public init(store: StoreOf<TextEditorFeature>) {
         self.store = store
@@ -17,33 +30,33 @@ public struct TextEditorView: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            let workspaceHeight = max(0, proxy.size.height - TextEditorStatusBarView.height)
+            let workspaceHeight = max(0, proxy.size.height - VerticalTextStatusBarView.height)
             let workspaceSize = CGSize(width: proxy.size.width, height: workspaceHeight)
-            let viewportWidth = TextEditorWritingAreaView.viewportWidth(for: workspaceSize)
 
             VStack(spacing: 0) {
-                TextEditorWritingAreaView(
+                VerticalWritingAreaView(
                     size: workspaceSize,
-                    manuscriptBody: store.manuscriptBody,
+                    grid: Self.grid,
+                    lineCount: store.manuscriptBody.lineCount,
                     text: Binding(
                         get: { store.rawText },
                         set: { store.send(.textChanged($0)) }
                     ),
-                    isEditorVisible: store.isEditorVisible,
+                    isEditable: store.isEditorVisible,
                     focusRequestID: store.focusRequestID,
                     commitController: commitController,
                     commitText: { store.send(.textEditingCommitted($0)) }
                 )
                 .frame(width: workspaceSize.width, height: workspaceSize.height)
 
-                TextEditorStatusBarView(
+                VerticalTextStatusBarView(
                     cursorLine: cursorLine,
                     cursorColumn: cursorColumn,
-                    characterCount: store.manuscriptBody.characterCount,
-                    viewportWidth: viewportWidth
+                    characterCount: store.manuscriptBody.characterCount
                 )
             }
         }
+        .verticalTextTheme(Self.theme)
         .navigationTitle(documentTitle)
         .background(Color.manuscriptViewBackground)
         .toolbar {

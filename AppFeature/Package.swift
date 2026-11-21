@@ -18,6 +18,7 @@ let package = Package(
     dependencies: [
         .package(path: "../AppCore"),
         .package(path: "../Persistance"),
+        .package(path: "../VerticalTextKit"),
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.10.0"),
     ],
     targets: [
@@ -87,6 +88,8 @@ let package = Package(
                 "AppCore",
                 "Extension",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "VerticalTextInput", package: "VerticalTextKit"),
+                .product(name: "VerticalTextCanvas", package: "VerticalTextKit"),
             ]
         ),
         .testTarget(
