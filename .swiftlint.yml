@@ -2,6 +2,7 @@ included:
   - AppCore
   - AppFeature
   - Persistance
+  - VerticalTextKit
   - NovelAssistEditor
 
 excluded:

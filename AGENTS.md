@@ -15,9 +15,12 @@
 
 `AppFeature` → `Persistance` → `AppCore`
 
+加えて、`AppFeature` → `VerticalTextKit` の依存を持つ。`VerticalTextKit` はアプリ内の他パッケージに依存しない。
+
 - `AppCore`: SwiftUI、SwiftData、TCAに依存しないドメインモデルとルール。
 - `Persistance`: SwiftDataのEntity、Mapper、Client。`AppCore`の型を永続化する。
 - `AppFeature`: TCAのReducer/State/ActionとSwiftUI View。データアクセスはClient経由にする。
+- `VerticalTextKit`: 縦書きテキスト入力（`VerticalTextInput`）と原稿用紙風の執筆エリア（`VerticalTextCanvas`）。SwiftUI/AppKit以外に依存せず、`AppCore`・`Extension`・TCAをimportしない。原稿用紙の桁数や配色は`VerticalTextGrid`・`VerticalTextTheme`で利用側から注入する。
 - 上位層の都合を理由に下位層へUI・永続化の依存を持ち込まない。
 - 新しい責務が既存レイヤーに収まらない場合は、依存方向を壊す前に構成案を整理する。
 
