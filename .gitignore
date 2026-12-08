@@ -26,6 +26,19 @@ xcuserdata/
 Packages/
 Package.resolved
 
+# Package.resolved は依存バージョンのロックとして追跡する。
+# Xcode 側は *.xcworkspace で除外済みで、git は親ディレクトリが除外された
+# ファイルを再包含できないため、各階層を順に開けて目的の 1 ファイルだけ通す。
+# xcuserdata など他の中身は dir/* で引き続き除外する。
+!AppFeature/Package.resolved
+!NovelAssistEditor.xcodeproj/project.xcworkspace/
+NovelAssistEditor.xcodeproj/project.xcworkspace/*
+!NovelAssistEditor.xcodeproj/project.xcworkspace/xcshareddata/
+NovelAssistEditor.xcodeproj/project.xcworkspace/xcshareddata/*
+!NovelAssistEditor.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+NovelAssistEditor.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/*
+!NovelAssistEditor.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
 # =========================
 # SwiftData / CoreData
 # =========================

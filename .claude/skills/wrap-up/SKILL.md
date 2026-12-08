@@ -1,9 +1,11 @@
 ---
 name: wrap-up
-description: Phase 5 完了処理。レビュー通過直後、history/INDEX.md に 1 行追記して知見を残す。
+description: Phase 5 完了処理。M / L タスクのレビュー通過後、history/INDEX.md に 1 行追記して知見を残す。
 ---
 
 # 完了（Phase 5）
+
+**M / L のみ。S タスクでは `history` への追記は不要**（規模判定は `CLAUDE.md`）。
 
 ## 1. INDEX に 1 行追記（必須）
 

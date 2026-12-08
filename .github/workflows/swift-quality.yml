@@ -9,14 +9,33 @@ on:
 jobs:
   format-check:
     name: format-check
-    runs-on: macos-14
+    runs-on: macos-15
+
+    # ランナーのプリインストール版は予告なく変わり、整形結果が変わって落ちる。
+    # ローカルと同じ版を固定取得する。更新はこの 1 行で行う。
+    env:
+      SWIFTFORMAT_VERSION: 0.60.1
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install swift-format
-        run: brew install swift-format
+      - name: Install SwiftFormat
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o swiftformat.zip \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
+          unzip -q swiftformat.zip -d swiftformat-dist
+          BIN="$(find swiftformat-dist -type f -name swiftformat | head -1)"
+          test -n "$BIN"
+          mkdir -p bin
+          cp "$BIN" bin/swiftformat
+          chmod +x bin/swiftformat
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Show SwiftFormat version
+        run: swiftformat --version
 
       - name: Run formatter
         run: make fmt
@@ -26,7 +45,7 @@ jobs:
 
   lint:
     name: lint
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
       - name: Checkout
