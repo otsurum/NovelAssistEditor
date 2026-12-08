@@ -11,6 +11,8 @@ import SwiftUI
 ///   前回確定時と同じ内容なら呼ばれない。
 ///
 /// 保存などの副作用は `commitText` 側に、プレビューや文字数表示などの即時反映は `text` 側に結びつけることを想定している。
+///
+/// 編集の監視と確定判定は `VerticalTextInput+Coordinator.swift` の `Coordinator` が担う。
 public struct VerticalTextInput: NSViewRepresentable {
     @Binding var text: String
     let isEditable: Bool
@@ -58,22 +60,11 @@ public struct VerticalTextInput: NSViewRepresentable {
         textView.isRichText = false
         textView.importsGraphics = false
         textView.allowsUndo = true
-        textView.isEditable = isEditable
         textView.isSelectable = true
-        configureTextColors(textView)
-        textView.font = style.resolvedFont()
-        textView.layoutManager?.usesFontLeading = false
-        textView.textContainerInset = .zero
         textView.setLayoutOrientation(.vertical)
         textView.isHorizontallyResizable = false
         textView.isVerticallyResizable = false
-        textView.textContainer?.containerSize = NSSize(
-            width: 0,
-            height: lineLength
-        )
-        textView.textContainer?.heightTracksTextView = false
-        textView.textContainer?.widthTracksTextView = true
-        textView.textContainer?.lineFragmentPadding = 0
+        applyAppearance(to: textView, containerWidth: 0)
 
         context.coordinator.textView = textView
         context.coordinator.lastFocusRequestID = focusRequestID
@@ -98,18 +89,10 @@ public struct VerticalTextInput: NSViewRepresentable {
             textView.selectedRanges = selectedRanges
         }
 
-        textView.isEditable = isEditable
-        configureTextColors(textView)
-        textView.font = style.resolvedFont()
-        textView.layoutManager?.usesFontLeading = false
-        textView.textContainerInset = .zero
-        textView.textContainer?.containerSize = NSSize(
-            width: max(textView.bounds.width, style.fontSize * 4),
-            height: lineLength
+        applyAppearance(
+            to: textView,
+            containerWidth: max(textView.bounds.width, style.fontSize * 4)
         )
-        textView.textContainer?.lineFragmentPadding = 0
-        textView.textContainer?.heightTracksTextView = false
-        textView.textContainer?.widthTracksTextView = true
 
         if context.coordinator.lastFocusRequestID != focusRequestID {
             context.coordinator.lastFocusRequestID = focusRequestID
@@ -125,129 +108,22 @@ public struct VerticalTextInput: NSViewRepresentable {
         coordinator.stopObservingWindow()
     }
 
-    private func configureTextColors(_ textView: NSTextView) {
+    /// 編集可否・配色・フォント・テキストコンテナを現在の設定に合わせる。
+    /// 生成時と更新時で `containerWidth` だけが異なる。
+    private func applyAppearance(to textView: NSTextView, containerWidth: CGFloat) {
+        textView.isEditable = isEditable
         textView.textColor = .textColor
         textView.insertionPointColor = .textColor
         textView.typingAttributes[.foregroundColor] = NSColor.textColor
-    }
-
-    @MainActor
-    public final class Coordinator: NSObject, NSTextViewDelegate {
-        @Binding var text: String
-        var commitText: (String) -> Void
-        weak var textView: NSTextView?
-        var lastFocusRequestID = 0
-        private var lastCommittedText: String
-        private weak var commitController: VerticalTextCommitController?
-        private weak var observedWindow: NSWindow?
-
-        init(text: Binding<String>, commitText: @escaping (String) -> Void) {
-            _text = text
-            self.commitText = commitText
-            lastCommittedText = text.wrappedValue
-            super.init()
-            NotificationCenter.default.addObserver(
-                self,
-                selector: #selector(applicationWillResignActive(_:)),
-                name: NSApplication.willResignActiveNotification,
-                object: nil
-            )
-        }
-
-        deinit {
-            NotificationCenter.default.removeObserver(self)
-        }
-
-        func registerCommitController(
-            _ commitController: VerticalTextCommitController,
-            for textView: NSTextView
-        ) {
-            self.commitController = commitController
-            commitController.commitHandler = { [weak self, weak textView] in
-                guard let self, let textView else { return }
-                self.commitEditing(from: textView)
-            }
-        }
-
-        func unregisterCommitController() {
-            commitController?.commitHandler = nil
-            commitController = nil
-        }
-
-        func updateObservedWindow(for textView: NSTextView) {
-            guard observedWindow !== textView.window else { return }
-
-            if let observedWindow {
-                NotificationCenter.default.removeObserver(
-                    self,
-                    name: NSWindow.didResignKeyNotification,
-                    object: observedWindow
-                )
-            }
-
-            observedWindow = textView.window
-
-            if let observedWindow {
-                NotificationCenter.default.addObserver(
-                    self,
-                    selector: #selector(windowDidResignKey(_:)),
-                    name: NSWindow.didResignKeyNotification,
-                    object: observedWindow
-                )
-            }
-        }
-
-        func stopObservingWindow() {
-            if let observedWindow {
-                NotificationCenter.default.removeObserver(
-                    self,
-                    name: NSWindow.didResignKeyNotification,
-                    object: observedWindow
-                )
-            }
-            observedWindow = nil
-        }
-
-        public func textDidChange(_ notification: Notification) {
-            guard let textView = notification.object as? NSTextView else { return }
-            text = textView.string
-        }
-
-        public func textShouldEndEditing(_ textObject: NSText) -> Bool {
-            guard let textView = textObject as? NSTextView else { return true }
-            commitEditing(from: textView)
-            return true
-        }
-
-        public func textDidEndEditing(_ notification: Notification) {
-            guard let textView = notification.object as? NSTextView else { return }
-            commitEditing(from: textView)
-        }
-
-        func commitEditing(from textView: NSTextView) {
-            // IME composition can still be marked text when focus leaves the editor.
-            if textView.hasMarkedText() {
-                textView.unmarkText()
-            }
-
-            let committedText = textView.string
-            if text != committedText {
-                text = committedText
-            }
-            guard lastCommittedText != committedText else { return }
-
-            lastCommittedText = committedText
-            commitText(committedText)
-        }
-
-        @objc private func windowDidResignKey(_: Notification) {
-            guard let textView else { return }
-            commitEditing(from: textView)
-        }
-
-        @objc private func applicationWillResignActive(_: Notification) {
-            guard let textView else { return }
-            commitEditing(from: textView)
-        }
+        textView.font = style.resolvedFont()
+        textView.layoutManager?.usesFontLeading = false
+        textView.textContainerInset = .zero
+        textView.textContainer?.containerSize = NSSize(
+            width: containerWidth,
+            height: lineLength
+        )
+        textView.textContainer?.lineFragmentPadding = 0
+        textView.textContainer?.heightTracksTextView = false
+        textView.textContainer?.widthTracksTextView = true
     }
 }
