@@ -3,3 +3,4 @@
 2026-12-08 | TCA を Xcode 27 / Swift 6.4 対応版へ | PointFree 製は新旧 2 世代。一式 update が必要。xcodebuild は AppFeature/Package.resolved を xcshareddata/swiftpm へ cp してピン固定 | 2026-12-08-tca-xcode27.md
 2026-12-08 | Package.resolved を git 追跡に切り替え | 2 本（AppFeature / xcodeproj）を追跡。*.xcworkspace は残し各階層を順に開ける方式。同期は make resolve、依存更新は make update-deps
 2026-12-08 | Claude Code 権限 allow の拡張 | allow 16→68 件。push / gh / python3 / sed / echo / rg は除外、Edit はソースと文書のみ。秘密情報の読み取りはフックが実際に止めることを確認 | 2026-12-08-workflow-latency.md
+2026-12-08 | CI の SwiftFormat を 0.60.1 に固定 | ランナーのプリインストール版は予告なく変わる。リリース資産を env の SWIFTFORMAT_VERSION でタグ固定。--swiftversion 6.1 は 51/76 再整形になるため .swift-version は入れない
