@@ -21,9 +21,10 @@
 ### 依存構造
 依存関係は常に一方向（下向き）であり、上位レイヤーが下位レイヤーの具体的な実装詳細に依存しないように設計されています。
 
-- **AppFeature** → **Persistence** & **AppCore**
+- **AppFeature** → **Persistence** & **AppCore** & **VerticalTextKit**
 - **Persistence** → **AppCore**
 - **AppCore** → ❌ (どの層にも依存しない)
+- **VerticalTextKit** → ❌ (SwiftUI/AppKit のみ。再利用可能な縦書きエディタ部品)
 
 ---
 

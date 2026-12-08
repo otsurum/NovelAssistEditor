@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "readOnly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Only"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読取専用"
+          }
+        }
+      }
+    },
+    "statusBar.characterCount" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld characters"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 文字"
+          }
+        }
+      }
+    },
+    "statusBar.position" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line: %1$lld Column: %2$lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行: %1$lld 列: %2$lld"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

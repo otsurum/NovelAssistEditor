@@ -18,6 +18,7 @@ let package = Package(
     dependencies: [
         .package(path: "../AppCore"),
         .package(path: "../Persistance"),
+        .package(path: "../VerticalTextKit"),
         // Xcode 27 / Swift 6.4 対応は TCA 1.26.0 以降。1.26.2 以降は IssueReporting の依存先が
         // swift-issue-reporting へ改名されており、PointFree 製パッケージを同世代で揃える必要がある。
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.2"),
@@ -89,6 +90,8 @@ let package = Package(
                 "AppCore",
                 "Extension",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "VerticalTextInput", package: "VerticalTextKit"),
+                .product(name: "VerticalTextCanvas", package: "VerticalTextKit"),
             ]
         ),
         .testTarget(
