@@ -13,7 +13,6 @@
       "Bash(tail:*)",
       "Bash(wc:*)",
       "Bash(grep:*)",
-      "Bash(rg:*)",
       "Bash(diff:*)",
       "Bash(file:*)",
       "Bash(basename:*)",

@@ -26,6 +26,16 @@
   `echo` / `printf`（リダイレクトで書ける）も外した。行範囲の読み出しは Read ツールか `head` / `tail` を使う。
   この穴は security-guidance の自動レビューが指摘した（プラグインを無効化したのは同じセッション内で、
   設定の反映は次セッションからなので、このときはまだ動いていた）。
+- **`rg` も allow から外した。** `rg --pre <任意のコマンド>` で前処理プログラムが実行できる。
+  検索は組み込みの Grep ツールで足りるので Bash 許可は不要。`grep` 本体には exec 系の
+  オプションが無いので残してある。
+- **`deny_dangerous_bash.py` が秘密情報の読み取りを実際に止めることを確認した。**
+  `cat .env` / `cat ./.env` / `cat ../*/.env.local` / `head ~/.ssh/id_rsa` /
+  `tail ~/.aws/credentials` / `grep -r . .env` / 作品データの `default.store` 配下は
+  いずれも BLOCK。`Read(**/.env)` の deny は Bash 経由には効かないが、フックが同じ範囲を
+  カバーしているので `cat` / `head` / `tail` / `grep` は allow に残せる。
+  一方 `rg --pre` と `xcodebuild` はフックを通過する（前者は除外、後者は
+  `*.xcodeproj/**` の編集に承認が必要なため許容）。
 - 自分の許可範囲を Bash スクリプトで書き換えようとすると監督回避と判定されて止まる。
   設定変更は差分が見える通常のファイル編集で行う。
 
