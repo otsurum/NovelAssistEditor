@@ -18,7 +18,9 @@ let package = Package(
     dependencies: [
         .package(path: "../AppCore"),
         .package(path: "../Persistance"),
-        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.10.0"),
+        // Xcode 27 / Swift 6.4 対応は TCA 1.26.0 以降。1.26.2 以降は IssueReporting の依存先が
+        // swift-issue-reporting へ改名されており、PointFree 製パッケージを同世代で揃える必要がある。
+        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.2"),
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
